@@ -1,0 +1,134 @@
+services:
+  user-service:
+    build: ./user-service
+    image: user-service
+    networks:
+      - pizzeria-network
+    ports:
+      - "8000:8000"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+
+  picker-service:
+    build: ./picker-service
+    image: picker-servise
+    networks:
+      - pizzeria-network
+    ports:
+      - "8001-8011:8001"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+
+  kafka:
+    image: apache/kafka:4.4.0
+    networks:
+      - pizzeria-network
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"
+        ]
+      interval: 10s
+      timeout: 20s
+      retries: 5
+      start_period: 30s
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  kafka-init:
+    build: ./kafka-init
+    image: kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      - pizzeria-network
+    volumes:
+      - ./kafka-init/topics.yaml:/app/topics.yaml:ro
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      LOG_LEVEL: debug
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    networks:
+      - pizzeria-network
+    environment:
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_NAME: "pizzeria"
+    ports:
+      - "8080:8080"
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.11.0
+    networks:
+      - pizzeria-network
+    command:
+      - --kafka.server=kafka:9092
+      - --web.listen-address=:9308
+    ports:
+      - "9308:9308"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:13.3-slim
+    networks:
+      - pizzeria-network
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    networks:
+      - pizzeria-network
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+volumes:
+  kafka-data:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  pizzeria-network:

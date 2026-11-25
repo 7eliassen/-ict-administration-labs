@@ -1,0 +1,27 @@
+# Desired state of the Kafka topics.
+#
+# `kafka-init` applies this file on every `docker compose up`:
+#   missing topic        -> created
+#   fewer partitions     -> partition count increased
+#   different configs    -> changed in place
+#   everything equal     -> left alone (logged as "unchanged")
+#
+# Note: `docker compose` does not detect this file's content by itself, so the
+# init service is a one-shot container that composes restarts on every `up`.
+
+topics:
+  - name: orders
+    partitions: 2
+    replication_factor: 1
+    config:
+      cleanup.policy: delete
+      retention.ms: 60000 # 2 days
+      segment.bytes: 1073741824 # 1 GiB
+
+  # Any other topic goes in the same list. For example:
+  # - name: orders.dlq
+  #   partitions: 1
+  #   replication_factor: 1
+  #   config:
+  #     cleanup.policy: delete
+  #     retention.ms: 604800000 # 7 days
