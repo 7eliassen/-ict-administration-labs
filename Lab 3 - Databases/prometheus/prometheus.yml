@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: postgres-primary
+    static_configs:
+      - targets: ["postgres-exporter-primary:9187"]
+        labels:
+          node: primary
+
+  - job_name: postgres-replica
+    static_configs:
+      - targets: ["postgres-exporter-replica:9187"]
+        labels:
+          node: replica

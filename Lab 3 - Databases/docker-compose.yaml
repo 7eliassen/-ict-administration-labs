@@ -1,0 +1,89 @@
+services:
+  primary:
+    image: postgres:17
+    container_name: postgres-primary
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: app
+    ports:
+      - "5434:5432"
+    volumes:
+      - primary_data:/var/lib/postgresql/data
+      - ./primary/postgresql.conf:/etc/postgresql/postgresql.conf
+      - ./primary/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./primary/replication-hba.sh:/docker-entrypoint-initdb.d/replication-hba.sh:ro
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
+
+  replica:
+    image: postgres:17
+    container_name: postgres-replica
+    environment:
+      PGUSER: replicator
+      PGPASSWORD: replica123
+      PGHOST: primary
+      PGPORT: 5432
+    ports:
+      - "5433:5432"
+    volumes:
+      - replica_data:/var/lib/postgresql/data
+      - ./replica/entrypoint.sh:/entrypoint.sh
+    entrypoint: ["/bin/bash", "/entrypoint.sh"]
+    depends_on:
+      - primary
+
+  app:
+    build: ./app
+    container_name: notes-app
+    environment:
+      PORT: 3000
+      PRIMARY_URL: postgres://admin:password123@replica:5432/app
+      REPLICA_URL: postgres://admin:password123@replica:5432/app
+    ports:
+      - "3000:3000"
+
+  postgres-exporter-primary:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_USER: admin
+      DATA_SOURCE_PASS: password123
+    command:
+      - --datasource.uri=primary:5432/app?sslmode=disable
+
+  postgres-exporter-replica:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_USER: admin
+      DATA_SOURCE_PASS: password123
+    command:
+      - --datasource.uri=replica:5432/app?sslmode=disable
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    ports:
+      - "9090:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - postgres-exporter-primary
+      - postgres-exporter-replica
+
+  grafana:
+    image: grafana/grafana:13.3-slim
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  primary_data:
+  replica_data:
+  prometheus-data:
+  grafana-data:

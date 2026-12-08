@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Записи</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .sub { color: var(--muted); margin: 0 0 20px; font-size: .92rem; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: var(--panel); border: 1px solid #334155;
+      border-radius: 12px; padding: 14px;
+    }
+    button {
+      background: var(--accent); color: #082f49; border: 0; border-radius: 8px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer;
+    }
+    button.secondary { background: #273449; color: var(--text); border: 1px solid #475569; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    label { color: var(--muted); font-size: .9rem; display: flex; align-items: center; gap: 6px; }
+    input[type="number"] {
+      width: 110px; background: #0b1220; color: var(--text);
+      border: 1px solid #475569; border-radius: 6px; padding: 8px;
+    }
+    .message { min-height: 22px; margin: 12px 0; font-size: .9rem; }
+    .message.error { color: var(--err); }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .column {
+      min-width: 0; background: var(--panel); border: 1px solid #334155;
+      border-radius: 12px; padding: 14px;
+    }
+    .column h2 {
+      margin: 0 0 10px; font-size: 1rem;
+      display: flex; align-items: baseline; gap: 8px;
+    }
+    .column h2 .hint { color: var(--muted); font-size: .78rem; font-weight: 400; }
+    .column-error { color: var(--err); font-size: .82rem; margin-bottom: 8px; white-space: pre-wrap; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #273449; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
+    td.id { width: 74px; color: var(--accent); font-variant-numeric: tabular-nums; }
+    td.body { word-break: break-word; }
+    td.time { width: 84px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .empty { color: var(--muted); padding: 14px 4px; }
+    @media (max-width: 900px) { .columns { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Записи</h1>
+  <p class="sub">Слева — чтение с primary, справа — с реплики. Обе колонки обновляются одной кнопкой.</p>
+
+  <div class="toolbar">
+    <button id="create">Создать запись</button>
+    <label>Записей: <input id="count" type="number" min="1" max="500000" step="10000" value="50000"></label>
+    <button id="load" class="secondary">Налить нагрузку</button>
+    <button id="refresh" class="secondary">Обновить</button>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <div class="columns">
+    <section class="column">
+      <h2>Primary <span class="hint">источник записи</span></h2>
+      <div id="primary-error" class="column-error"></div>
+      <table>
+        <thead><tr><th>ID</th><th>Запись</th><th>UTC</th></tr></thead>
+        <tbody id="primary-notes"></tbody>
+      </table>
+      <div id="primary-empty" class="empty" hidden>Пока нет записей.</div>
+    </section>
+
+    <section class="column">
+      <h2>Replica <span class="hint">чтение</span></h2>
+      <div id="replica-error" class="column-error"></div>
+      <table>
+        <thead><tr><th>ID</th><th>Запись</th><th>UTC</th></tr></thead>
+        <tbody id="replica-notes"></tbody>
+      </table>
+      <div id="replica-empty" class="empty" hidden>Пока нет записей.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  async function jsonFetch(url, options) {
+    try {
+      const res = await fetch(url, options);
+      try {
+        return await res.json();
+      } catch {
+        return { ok: false, error: `HTTP ${res.status}` };
+      }
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  }
+
+  function showMessage(text, isError = false) {
+    $('message').textContent = text;
+    $('message').className = isError ? 'message error' : 'message';
+  }
+
+  // «Обновить» не блокируем: её нужно нажимать прямо во время нагрузки.
+  function setBusy(busy) {
+    for (const id of ['create', 'load']) $(id).disabled = busy;
+  }
+
+  function renderNotes(prefix, result) {
+    const tbody = $(`${prefix}-notes`);
+    const empty = $(`${prefix}-empty`);
+    const error = $(`${prefix}-error`);
+    tbody.replaceChildren();
+    error.textContent = '';
+
+    if (!result.ok) {
+      empty.hidden = true;
+      error.textContent = result.error || 'Ошибка чтения';
+      return;
+    }
+
+    empty.hidden = result.notes.length > 0;
+
+    for (const note of result.notes) {
+      const tr = document.createElement('tr');
+
+      const id = document.createElement('td');
+      id.className = 'id';
+      id.textContent = note.id;
+
+      const body = document.createElement('td');
+      body.className = 'body';
+      body.textContent = note.body;
+
+      const time = document.createElement('td');
+      time.className = 'time';
+      time.textContent = new Date(note.created_at).toISOString().slice(11, 19);
+      time.title = new Date(note.created_at).toISOString();
+
+      tr.append(id, body, time);
+      tbody.append(tr);
+    }
+  }
+
+  async function refresh() {
+    const [primary, replica] = await Promise.all([
+      jsonFetch('/api/notes/primary'),
+      jsonFetch('/api/notes/replica'),
+    ]);
+
+    renderNotes('primary', primary);
+    renderNotes('replica', replica);
+  }
+
+  $('create').addEventListener('click', async () => {
+    setBusy(true);
+    showMessage('');
+    try {
+      const result = await jsonFetch('/api/notes', { method: 'POST' });
+      if (!result.ok) showMessage(`Ошибка записи в primary: ${result.error}`, true);
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  $('load').addEventListener('click', async () => {
+    setBusy(true);
+    const count = Number($('count').value) || 50000;
+    showMessage(`Наливаем ${count} записей в primary. Можно сразу жать «Обновить» — колонки читаются с primary и реплики.`);
+    try {
+      const result = await jsonFetch('/api/load', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ count }),
+      });
+      if (!result.ok) {
+        showMessage(`Ошибка нагрузки: ${result.error}`, true);
+      } else {
+        showMessage('');
+      }
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  $('refresh').addEventListener('click', refresh);
+
+  refresh();
+</script>
+</body>
+</html>
