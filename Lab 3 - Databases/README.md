@@ -233,6 +233,9 @@ exec docker-entrypoint.sh postgres
 - размер БД — `pg_database_size_bytes`;
 - размер WAL — `pg_wal_size_bytes`. Эта метрика помогает заметить накопление WAL, например, если реплика не успевает получать изменения.
 
+Дашборд:
+![Дашборд мониторинга PostgreSQL в Grafana](images/08-monitoring-dashboard.png)
+
 ## Выводы
 
 В ходе лабораторной работы я на практике изучил репликацию баз данных, её назначение и связанные с ней проблемы: replication lag и split-brain, когда обе базы считают себя primary.

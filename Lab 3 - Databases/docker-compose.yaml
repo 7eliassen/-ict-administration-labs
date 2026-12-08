@@ -37,7 +37,7 @@ services:
     container_name: notes-app
     environment:
       PORT: 3000
-      PRIMARY_URL: postgres://admin:password123@replica:5432/app
+      PRIMARY_URL: postgres://admin:password123@primary:5432/app
       REPLICA_URL: postgres://admin:password123@replica:5432/app
     ports:
       - "3000:3000"
