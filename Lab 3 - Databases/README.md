@@ -136,7 +136,7 @@ exec docker-entrypoint.sh postgres
 
 При попытке создать новую запись сервис сообщил, что не может подключиться к primary.
 
-![alt text]({BFAC5C56-4FB2-4E17-BC09-0E3EFAF9EAB4}.png)
+![Ошибка записи при отказе primary](images/05-write-failure.png)
 
 Чтобы восстановить работу сервиса, нужно повысить replica до primary.
 
