@@ -180,6 +180,52 @@ exec docker-entrypoint.sh postgres
 
 По аналогии со второй лабораторной я развернул `postgres_exporter` для primary и replica, Prometheus и Grafana с готовым дашбордом. Grafana доступна на порту 3001, поскольку порт 3000 занят сервисом записей.
 
+В compose добавил экспортеры:
+```yaml
+  postgres-exporter-primary:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_USER: admin
+      DATA_SOURCE_PASS: password123
+    command:
+      - --datasource.uri=primary:5432/app?sslmode=disable
+
+  postgres-exporter-replica:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_USER: admin
+      DATA_SOURCE_PASS: password123
+    command:
+      - --datasource.uri=replica:5432/app?sslmode=disable
+```
+
+И grafana с prometheus:
+```yaml
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    ports:
+      - "9090:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - postgres-exporter-primary
+      - postgres-exporter-replica
+
+  grafana:
+    image: grafana/grafana:13.3-slim
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+```
+
 Дашборд показывает:
 
 - экспортёры — `pg_up`. Эта метрика позволяет настроить алерт при отказе primary или реплики;
