@@ -108,9 +108,11 @@ exec docker-entrypoint.sh postgres
 Затем я подключился к базам primary и replica, чтобы проверить, что реплика действительно синхронизируется с primary.
 
 На primary я выполнил скрипт:
+
 ![Выполнение скрипта на primary](images/01-primary-write.png)
 
 Затем я проверил, что новая запись доступна и на replica:
+
 ![Проверка записи на replica](images/02-replica-read.png)
 
 # Replication lag
