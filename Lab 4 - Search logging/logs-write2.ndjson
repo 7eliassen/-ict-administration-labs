@@ -1,0 +1,10 @@
+{"index":{"_index":"app-logs-write"}}
+{"timestamp":"2026-12-09T07:58:01.112Z","level":"INFO","service":"gateway","message":"Incoming POST /api/v1/orders from 203.0.113.42","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs-write"}}
+{"timestamp":"2026-12-09T07:58:01.145Z","level":"INFO","service":"auth-service","message":"Access token validated for user_id=u-1042, scopes=[orders:write]","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs-write"}}
+{"timestamp":"2026-12-09T07:58:01.230Z","level":"INFO","service":"orders-api","message":"Creating order order_id=ord-88301 for user_id=u-1042, items=2","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs-write"}}
+{"timestamp":"2026-12-09T07:58:01.267Z","level":"INFO","service":"inventory-service","message":"Reserved 2 units of sku=SKU-7712 for order_id=ord-88301, warehouse=WA-1","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs-write"}}
+{"timestamp":"2026-12-09T07:58:01.402Z","level":"INFO","service":"payments-api","message":"Charging 4599 RUB for order_id=ord-88301, provider=acme-pay","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}

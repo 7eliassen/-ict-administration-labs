@@ -1,0 +1,80 @@
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T07:58:01.112Z","level":"INFO","service":"gateway","message":"Incoming POST /api/v1/orders from 203.0.113.42","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T07:58:01.145Z","level":"INFO","service":"auth-service","message":"Access token validated for user_id=u-1042, scopes=[orders:write]","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T07:58:01.230Z","level":"INFO","service":"orders-api","message":"Creating order order_id=ord-88301 for user_id=u-1042, items=2","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T07:58:01.267Z","level":"INFO","service":"inventory-service","message":"Reserved 2 units of sku=SKU-7712 for order_id=ord-88301, warehouse=WA-1","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T07:58:01.402Z","level":"INFO","service":"payments-api","message":"Charging 4599 RUB for order_id=ord-88301, provider=acme-pay","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T07:58:01.731Z","level":"INFO","service":"payments-api","message":"Payment authorized payment_id=pay-55210 for order_id=ord-88301","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T07:58:01.790Z","level":"INFO","service":"notification-service","message":"Sent order confirmation email to user_id=u-1042, template=order_confirmed","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T07:58:01.812Z","level":"INFO","service":"gateway","message":"Completed POST /api/v1/orders status=201 duration_ms=700","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:03:12.004Z","level":"INFO","service":"gateway","message":"Incoming GET /api/v1/catalog?category=laptops","trace_id":"00f067aa0ba902b7c9d3b4b8f1a2c3d4"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:03:12.051Z","level":"INFO","service":"inventory-service","message":"Catalog query returned 37 items, cache=hit","trace_id":"00f067aa0ba902b7c9d3b4b8f1a2c3d4"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:03:12.062Z","level":"INFO","service":"gateway","message":"Completed GET /api/v1/catalog status=200 duration_ms=58","trace_id":"00f067aa0ba902b7c9d3b4b8f1a2c3d4"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:11:47.900Z","level":"WARN","service":"auth-service","message":"Login attempt with expired refresh token for user_id=u-2077, client_ip=198.51.100.17","trace_id":"9a1c2e3f4b5d6a7b8c9d0e1f2a3b4c5d"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:11:48.013Z","level":"ERROR","service":"auth-service","message":"JWT signature verification failed: token kid=key-2024-05 not found in JWKS","trace_id":"9a1c2e3f4b5d6a7b8c9d0e1f2a3b4c5d"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:11:48.020Z","level":"WARN","service":"gateway","message":"Auth service returned 401 for POST /api/v1/auth/refresh","trace_id":"9a1c2e3f4b5d6a7b8c9d0e1f2a3b4c5d"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:17:23.310Z","level":"INFO","service":"orders-api","message":"Order status changed order_id=ord-88290 status=paid->shipped","trace_id":"1f2e3d4c5b6a79880f1e2d3c4b5a6978"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:17:23.455Z","level":"INFO","service":"notification-service","message":"Sent shipping notification for order_id=ord-88290","trace_id":"1f2e3d4c5b6a79880f1e2d3c4b5a6978"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:22:05.700Z","level":"WARN","service":"inventory-service","message":"Low stock for sku=SKU-3310: available=4, threshold=5, warehouse=WA-2","trace_id":"7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:22:05.702Z","level":"WARN","service":"orders-api","message":"Inventory reservation for order_id=ord-88312 returned partial=true (sku=SKU-3310)","trace_id":"7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:29:58.220Z","level":"ERROR","service":"payments-api","message":"Payment gateway timeout after 5000ms, order_id=ord-88320, provider=acme-pay","trace_id":"abcdef0123456789abcdef0123456789"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:29:58.225Z","level":"WARN","service":"orders-api","message":"Payment attempt 1 failed for order_id=ord-88320, scheduling retry in 2000ms","trace_id":"abcdef0123456789abcdef0123456789"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:30:00.240Z","level":"ERROR","service":"payments-api","message":"Payment gateway timeout after 5000ms, order_id=ord-88320, provider=acme-pay, attempt=2","trace_id":"abcdef0123456789abcdef0123456789"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:30:05.260Z","level":"ERROR","service":"orders-api","message":"Order ord-88320 failed: payment could not be processed after 2 attempts","trace_id":"abcdef0123456789abcdef0123456789"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:30:05.301Z","level":"ERROR","service":"gateway","message":"POST /api/v1/orders returned 502 for request_id=req-77120","trace_id":"abcdef0123456789abcdef0123456789"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:41:33.098Z","level":"INFO","service":"inventory-service","message":"Search query='wireless mouse' matched 12 skus, took 34ms","trace_id":"2b3c4d5e6f708192a3b4c5d6e7f8091a"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:41:33.100Z","level":"INFO","service":"orders-api","message":"Order search query='wireless mouse' returned 12 results","trace_id":"2b3c4d5e6f708192a3b4c5d6e7f8091a"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:41:33.140Z","level":"INFO","service":"gateway","message":"Completed GET /api/v1/search status=200 duration_ms=141","trace_id":"2b3c4d5e6f708192a3b4c5d6e7f8091a"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:55:02.450Z","level":"INFO","service":"auth-service","message":"User u-3301 logged in via password, mfa=false","trace_id":"cafebabe0123456789abcdef00112233"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T08:55:02.560Z","level":"INFO","service":"gateway","message":"Completed POST /api/v1/auth/login status=200 duration_ms=112","trace_id":"cafebabe0123456789abcdef00112233"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:04:18.770Z","level":"INFO","service":"orders-api","message":"Bulk import started: 250 orders from file orders_2026-12-09.csv","trace_id":"deadbeefdeadbeefdeadbeefdeadbeef"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:04:19.990Z","level":"WARN","service":"orders-api","message":"Bulk import row 87 skipped: unknown sku=SKU-9999","trace_id":"deadbeefdeadbeefdeadbeefdeadbeef"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:04:21.300Z","level":"INFO","service":"orders-api","message":"Bulk import finished: imported=249, skipped=1, duration_ms=2530","trace_id":"deadbeefdeadbeefdeadbeefdeadbeef"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:15:44.010Z","level":"WARN","service":"payments-api","message":"Retrying payment_id=pay-55301 after HTTP 429 from provider, attempt=1/3","trace_id":"0123456789abcdef0123456789abcdef"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:15:44.910Z","level":"INFO","service":"payments-api","message":"Payment pay-55301 succeeded on attempt 2","trace_id":"0123456789abcdef0123456789abcdef"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:27:11.111Z","level":"ERROR","service":"gateway","message":"Upstream connection refused: orders-api at 10.0.3.14:8080","trace_id":"11223344556677889900aabbccddeeff"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:27:11.500Z","level":"ERROR","service":"orders-api","message":"Database connection pool exhausted (active=50, max=50), rejecting request","trace_id":"ffeeddccbbaa99887766554433221100"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:27:12.030Z","level":"ERROR","service":"gateway","message":"Circuit breaker OPEN for orders-api after 5 failures","trace_id":"11223344556677889900aabbccddeeff"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:28:40.220Z","level":"INFO","service":"orders-api","message":"Database connection pool recovered, active=12","trace_id":"ffeeddccbbaa99887766554433221100"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:33:09.870Z","level":"WARN","service":"inventory-service","message":"Slow query on sku index: took 1840ms (threshold=500ms)","trace_id":"0a1b2c3d4e5f60718293a4b5c6d7e8f9"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:33:09.900Z","level":"INFO","service":"gateway","message":"Completed GET /api/v1/catalog status=200 duration_ms=1902","trace_id":"0a1b2c3d4e5f60718293a4b5c6d7e8f9"}
+{"index":{"_index":"app-logs"}}
+{"timestamp":"2026-12-09T09:45:00.000Z","level":"ERROR","service":"notification-service","message":"Email provider returned 550: mailbox user_id=u-2077 is disabled","trace_id":"abcdefabcdefabcdefabcdefabcdefab"}
