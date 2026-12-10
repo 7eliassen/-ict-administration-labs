@@ -1,0 +1,18 @@
+concurrent = 4
+check_interval = 0
+
+[[runners]]
+  name = "static-docker"
+  url = "https://gitlab.localhost"
+  token = "__TOKEN__"
+  executor = "docker"
+  pre_get_sources_script = "git config --global http.curloptResolve gitlab.localhost:443:172.22.0.10"
+  tls-ca-file = "/etc/gitlab-runner/certs/gitlab.localhost.crt"
+
+  [runners.docker]
+    image = "docker:29-cli"
+    privileged = false
+    volumes = ["/cache", "lab6-builder-socket:/run/lab6-docker"]
+    extra_hosts = ["gitlab.localhost:172.22.0.10"]
+    pull_policy = ["if-not-present"]
+
